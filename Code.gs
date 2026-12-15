@@ -150,7 +150,7 @@ function sendConfirmation_(d, pos) {
     const ok = pos.status === 'CONFIRMED';
     const subject = (ok ? 'Pendaftaran berjaya: ' : 'Senarai menunggu: ') + WORKSHOP.title;
     const body = 'Salam ' + d.name + ',\n\n' +
-      (ok ? 'Tempat anda untuk bengkel ini telah disahkan (tempat #' + pos.seat + ' daripada ' + CAPACITY + ').'
+      (ok ? 'Tempat anda untuk bengkel ini telah disahkan.'
           : 'Bengkel ini telah penuh. Anda berada di senarai menunggu #' + pos.waitNo +
             '. Kami akan maklumkan jika ada tempat kosong.') +
       '\n\nTarikh: ' + WORKSHOP.date + '\nMasa: ' + WORKSHOP.time + '\nTempat: ' + WORKSHOP.venue +

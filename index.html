@@ -39,7 +39,8 @@ h1 span{color:var(--amber)}
 .fact small{display:block;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.08em;color:var(--amber);font-weight:700}
 .fact b{font-size:14px;line-height:1.3;display:block}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px;margin-top:16px}
-.seats{margin-top:-18px;position:relative}
+.notice{margin-top:-18px;position:relative;border-color:#F0C987;background:#FFF6E6;color:#7A4A0E;font-weight:600;text-align:center}
+.tabs{margin-top:18px}
 .seat-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .seat-head .big{font-family:Georgia,serif;font-size:34px;font-weight:700;line-height:1}
 .seat-head .big small{font-size:16px;color:var(--muted);font-weight:400}
@@ -100,14 +101,7 @@ footer b{display:block;color:var(--ink);font-size:14px}
 </section>
 
 <main class="wrap">
-<div class="card seats" aria-live="polite">
-<div class="seat-head">
-<div class="big" id="seatBig">–<small> / 15 tempat diisi</small></div>
-<span class="badge ok result" id="seatBadge" style="font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px">…</span>
-</div>
-<div class="dots" id="dots" aria-hidden="true"></div>
-<p class="seat-note" id="seatNote">Sedang memuatkan…</p>
-</div>
+<div class="card notice" id="fullNote" role="status" hidden></div>
 
 <div class="tabs" role="tablist">
 <button role="tab" id="tabReg" aria-selected="true">Daftar</button>
@@ -201,19 +195,15 @@ const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'
 if(PREVIEW) $('previewBar').hidden = false;
 
 function renderStats(s){
-  $('seatBig').innerHTML = s.confirmed + '<small> / ' + s.capacity + ' tempat diisi</small>';
-  let dots=''; for(let i=0;i<s.capacity;i++) dots += '<span class="dot'+(i<s.confirmed?' taken':'')+'"></span>';
-  $('dots').innerHTML = dots;
-  const b = $('seatBadge');
-  if(s.closed){ b.textContent='DITUTUP'; b.className='badge wait'; $('seatNote').textContent='Pendaftaran telah ditutup.'; }
-  else if(s.seatsLeft>0){ b.textContent=s.seatsLeft+' LAGI'; b.className='badge ok'; $('seatNote').textContent = s.seatsLeft<=3 ? 'Hampir penuh! Daftar sekarang.' : 'Tempat terhad kepada '+s.capacity+' orang sahaja.'; }
-  else { b.textContent='PENUH'; b.className='badge wait'; $('seatNote').textContent='Tempat sudah penuh. Anda masih boleh daftar untuk senarai menunggu'+(s.waiting?' ('+s.waiting+' orang sedang menunggu).':'.'); $('regBtn').textContent='Masuk senarai menunggu'; }
-  if(s.closed){ $('regBtn').disabled=true; $('regBtn').textContent='Pendaftaran ditutup'; }
+  const n = $('fullNote'), btn = $('regBtn');
+  if(s.closed){ n.textContent = 'Pendaftaran telah ditutup. Terima kasih atas sambutan anda.'; n.hidden = false; btn.disabled = true; btn.textContent = 'Pendaftaran ditutup'; }
+  else if(s.seatsLeft <= 0){ n.textContent = 'Tempat bengkel telah penuh. Anda masih boleh mendaftar untuk senarai menunggu.'; n.hidden = false; btn.textContent = 'Masuk senarai menunggu'; }
+  else { n.hidden = true; }
 }
 
 async function loadStats(){
   try{ const s = await api({action:'stats'}); if(s.ok) renderStats(s); else throw 0; }
-  catch(e){ $('seatNote').textContent='Tidak dapat memuatkan bilangan tempat. Cuba muat semula halaman.'; }
+  catch(e){ /* senyap: borang masih boleh digunakan */ }
 }
 
 function showResult(r){
@@ -221,8 +211,7 @@ function showResult(r){
   const first = r.name ? esc(r.name.split(' ')[0]) : '';
   if(r.status==='CONFIRMED'){
     el.innerHTML = '<span class="badge ok">'+(r.duplicate?'SUDAH BERDAFTAR':'PENDAFTARAN BERJAYA')+'</span>'+
-      '<h2>Jumpa nanti'+(first?', '+first:'')+'!</h2><p style="margin:0;color:var(--body)">Tempat anda</p>'+
-      '<div class="num">#'+r.seat+'</div><p style="margin:0;color:var(--body)">daripada '+CAPACITY+' tempat</p>'+bringList();
+      '<h2>Jumpa nanti'+(first?', '+first:'')+'!</h2><p style="margin:0;color:var(--body)">Tempat anda dalam bengkel ini telah disahkan. Emel pengesahan telah dihantar.</p>'+bringList();
   } else if(r.status==='WAITING'){
     el.innerHTML = '<span class="badge wait">SENARAI MENUNGGU</span>'+
       '<h2>Bengkel sudah penuh</h2><p style="margin:0;color:var(--body)">Anda di senarai menunggu</p>'+
