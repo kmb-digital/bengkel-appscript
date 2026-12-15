@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Daftar Bengkel · From Sheet to Web App</title>
+<meta name="description" content="Bengkel Google Apps Script + AI untuk pensyarah KMB. Rabu, 30 Disember 2026, 9.00 pagi – 1.00 petang. Had 15 orang.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Daftar Bengkel: From Sheet to Web App">
+<meta property="og:description" content="Google Apps Script + AI · Rabu, 30 Dis 2026 · 9.00 pg – 1.00 ptg · Had 15 orang sahaja">
+<meta property="og:image" content="https://kmb-digital.github.io/bengkel-appscript/og-image.png">
+<meta property="og:url" content="https://kmb-digital.github.io/bengkel-appscript/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14213D">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Daftar Bkl">
+<style>
+:root{--navy:#14213D;--navy2:#22335C;--cream:#FBF6EC;--cream2:#F3EAD8;--paper:#FFFDF8;--amber:#E9A23B;--terra:#A8432E;--ink:#14213D;--body:#4A5568;--muted:#6B6457;--line:#E6DCC6;--green:#1E6B4A;--greenT:#DCEFE4;--red:#A63A2B}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--cream);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px;line-height:1.5}
+.wrap{max-width:600px;margin:0 auto;padding:0 18px 32px}
+header{background:var(--navy);color:var(--cream)}
+.top{max-width:600px;margin:0 auto;padding:14px 18px;display:flex;align-items:center;gap:12px}
+.top img{width:40px;height:40px;object-fit:contain}
+.top .t{font-size:13px;line-height:1.3;color:#C9D3E6}
+.top .t b{display:block;color:var(--cream);font-size:15px}
+.hero{background:var(--navy);color:var(--cream);padding:8px 0 30px}
+.hero .in{max-width:600px;margin:0 auto;padding:0 18px}
+.eyebrow{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);font-weight:700;margin:0 0 8px}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:36px;line-height:1.05;margin:0 0 10px}
+h1 span{color:var(--amber)}
+.hero p.sub{margin:0;color:#C9D3E6}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
+.fact{background:var(--navy2);border-radius:12px;padding:10px 12px}
+.fact small{display:block;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.08em;color:var(--amber);font-weight:700}
+.fact b{font-size:14px;line-height:1.3;display:block}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px;margin-top:16px}
+.seats{margin-top:-18px;position:relative}
+.seat-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.seat-head .big{font-family:Georgia,serif;font-size:34px;font-weight:700;line-height:1}
+.seat-head .big small{font-size:16px;color:var(--muted);font-weight:400}
+.dots{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:5px;margin:14px 0 8px}
+.dot{aspect-ratio:1;border-radius:50%;background:var(--greenT);border:2px solid var(--green)}
+.dot.taken{background:var(--terra);border-color:var(--terra)}
+.seat-note{font-size:14px;color:var(--body);margin:0}
+.tabs{display:flex;gap:6px;margin-top:18px;background:var(--cream2);padding:5px;border-radius:14px}
+.tabs button{flex:1;border:0;background:transparent;padding:12px;border-radius:10px;font:inherit;font-weight:600;color:var(--body);cursor:pointer;min-height:44px}
+.tabs button[aria-selected="true"]{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(20,33,61,.12)}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+label .opt{font-weight:400;color:var(--muted)}
+input,select,textarea{width:100%;font:inherit;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);min-height:48px}
+textarea{min-height:84px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(233,162,59,.45);border-color:var(--amber)}
+.hint{font-size:13px;color:var(--muted);margin-top:4px}
+.btn{display:block;width:100%;margin-top:20px;border:0;border-radius:14px;background:var(--terra);color:var(--cream);font:inherit;font-weight:700;font-size:17px;padding:15px;cursor:pointer;min-height:52px}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn.sec{background:var(--navy)}
+.err{background:#FDF0EC;color:var(--red);border-radius:12px;padding:12px 14px;margin-top:14px;font-size:14px;font-weight:600}
+.result{text-align:center}
+.result .badge{display:inline-block;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;font-size:13px;letter-spacing:.08em;padding:6px 12px;border-radius:999px}
+.badge.ok{background:var(--greenT);color:var(--green)}
+.badge.wait{background:#FCEBD0;color:#7A4A0E}
+.result h2{font-family:Georgia,serif;font-size:28px;margin:12px 0 6px}
+.result .num{font-family:Georgia,serif;font-size:64px;font-weight:700;color:var(--terra);line-height:1;margin:6px 0}
+.bring{text-align:left;background:var(--cream);border-radius:12px;padding:12px 16px;margin-top:16px;font-size:14px}
+.bring ul{margin:6px 0 0;padding-left:20px}
+.preview{background:#FCEBD0;color:#7A4A0E;font-size:13px;text-align:center;padding:8px 12px;font-weight:600}
+.install{display:none;margin:16px auto 0;border:1.5px solid var(--navy);background:transparent;color:var(--navy);border-radius:12px;padding:10px 16px;font:inherit;font-weight:600;min-height:44px;cursor:pointer}
+.ios-tip{display:none;font-size:13px;color:var(--muted);text-align:center;margin-top:10px}
+footer{text-align:center;padding:28px 18px 36px;color:var(--muted);font-size:13px}
+footer img{width:44px;height:44px;object-fit:contain;display:block;margin:0 auto 8px}
+footer b{display:block;color:var(--ink);font-size:14px}
+[hidden]{display:none!important}
+@media (max-width:420px){h1{font-size:30px}.facts{grid-template-columns:1fr 1fr}.fact.venue{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div id="previewBar" class="preview" hidden>Mod pratonton: data contoh sahaja. Isi API_URL untuk guna sebenar.</div>
+<header>
+<div class="top">
+<img src="https://kmb-digital.github.io/assets/logo-kmb-512.png" alt="Logo Kolej MARA Banting" onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/kmb-digital/assets/main/logo-kmb-512.png'">
+<div class="t"><b>Kolej MARA Banting</b>Digitalization in Teaching &amp; Learning Unit</div>
+</div>
+</header>
+<section class="hero">
+<div class="in">
+<p class="eyebrow">Bengkel · Sharing + Hands-on</p>
+<h1>From Sheet to <span>Web App</span></h1>
+<p class="sub">Bina app sendiri dengan Google Apps Script + AI. Tak perlu tahu coding.</p>
+<div class="facts">
+<div class="fact"><small>TARIKH</small><b>Rabu, 30 Dis 2026</b></div>
+<div class="fact"><small>MASA</small><b>9.00 pg – 1.00 ptg</b></div>
+<div class="fact venue"><small>TEMPAT</small><b id="venue">[VENUE]</b></div>
+</div>
+</div>
+</section>
+
+<main class="wrap">
+<div class="card seats" aria-live="polite">
+<div class="seat-head">
+<div class="big" id="seatBig">–<small> / 15 tempat diisi</small></div>
+<span class="badge ok result" id="seatBadge" style="font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px">…</span>
+</div>
+<div class="dots" id="dots" aria-hidden="true"></div>
+<p class="seat-note" id="seatNote">Sedang memuatkan…</p>
+</div>
+
+<div class="tabs" role="tablist">
+<button role="tab" id="tabReg" aria-selected="true">Daftar</button>
+<button role="tab" id="tabCheck" aria-selected="false">Semak status</button>
+</div>
+
+<!-- DAFTAR -->
+<form class="card" id="regForm" novalidate>
+<label for="name">Nama penuh</label>
+<input id="name" name="name" autocomplete="name" required maxlength="120">
+<label for="email">Emel MARA</label>
+<input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="nama@mara.gov.my" required maxlength="120">
+<label for="dept">Jabatan / Unit</label>
+<select id="dept" name="dept" required>
+<option value="">Pilih…</option>
+<option>LANGUAGE DEPARTMENT</option>
+<option>MATHEMATICS</option>
+<option>SCIENCE</option>
+<option>SOCIAL SCIENCES</option>
+<option>MANAGEMENT DEPARTMENT</option>
+<option>PENGURUSAN</option>
+<option>LAIN-LAIN</option>
+</select>
+<label for="phone">No. telefon (WhatsApp)</label>
+<input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="012-3456789" required maxlength="15">
+<div class="hint">Untuk group WhatsApp peserta sahaja.</div>
+<label for="level">Pengalaman Apps Script</label>
+<select id="level" name="level" required>
+<option value="">Pilih…</option>
+<option>Belum pernah guna</option>
+<option>Pernah cuba sedikit</option>
+<option>Biasa guna</option>
+</select>
+<label for="idea">Tugasan yang anda nak automasikan <span class="opt">(pilihan)</span></label>
+<textarea id="idea" name="idea" maxlength="500" placeholder="Cth: rekod kehadiran kelas, borang pinjaman peralatan…"></textarea>
+<div class="err" id="regErr" hidden></div>
+<button class="btn" id="regBtn" type="submit">Daftar sekarang</button>
+</form>
+
+<!-- SEMAK -->
+<form class="card" id="checkForm" hidden novalidate>
+<label for="cEmail">Emel MARA yang didaftarkan</label>
+<input id="cEmail" type="email" inputmode="email" placeholder="nama@mara.gov.my" required>
+<div class="err" id="checkErr" hidden></div>
+<button class="btn sec" id="checkBtn" type="submit">Semak</button>
+</form>
+
+<!-- KEPUTUSAN -->
+<div class="card result" id="result" hidden></div>
+
+<button class="install" id="installBtn" type="button">Pasang di skrin utama</button>
+<p class="ios-tip" id="iosTip">iPhone: tekan Share, kemudian "Add to Home Screen".</p>
+</main>
+
+<footer>
+<img src="https://kmb-digital.github.io/assets/logo-kmb-256.png" alt="Logo Kolej MARA Banting" onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/kmb-digital/assets/main/logo-kmb-256.png'">
+Developed by
+<b>Digitalization in Teaching &amp; Learning Unit</b>
+</footer>
+
+<script>
+// ====== TETAPAN ======
+const API_URL = ''; // tampal URL Web app Apps Script di sini (…/exec)
+const CAPACITY = 15;
+
+// ====== MOD PRATONTON ======
+const PREVIEW = !API_URL;
+const demo = { list: Array.from({length:12}, (_,i)=>({email:'contoh'+i+'@mara.gov.my', name:'Peserta Contoh '+(i+1)})) };
+function demoApi(p){
+  const active = demo.list;
+  const stats = () => ({capacity:CAPACITY, confirmed:Math.min(active.length,CAPACITY), waiting:Math.max(0,active.length-CAPACITY), seatsLeft:Math.max(0,CAPACITY-active.length), closed:false});
+  const pos = (email) => { const i = active.findIndex(r=>r.email===email); if(i<0) return {status:'NONE'}; return i<CAPACITY?{status:'CONFIRMED',seat:i+1,name:active[i].name}:{status:'WAITING',waitNo:i-CAPACITY+1,name:active[i].name}; };
+  if(p.action==='stats') return {ok:true, ...stats()};
+  if(p.action==='register'){
+    const email = p.email.toLowerCase();
+    if(active.find(r=>r.email===email)) return {ok:true, duplicate:true, ...pos(email), ...stats()};
+    active.push({email, name:p.name}); return {ok:true, duplicate:false, ...pos(email), ...stats()};
+  }
+  if(p.action==='status'){ const r = pos(p.email.toLowerCase()); return r.status==='NONE'?{ok:true,found:false,...stats()}:{ok:true,found:true,...r,...stats()}; }
+}
+
+async function api(payload){
+  if(PREVIEW){ await new Promise(r=>setTimeout(r,500)); return demoApi(payload); }
+  const res = await fetch(API_URL, {method:'POST', body: JSON.stringify(payload)});
+  return res.json();
+}
+
+// ====== UI ======
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+if(PREVIEW) $('previewBar').hidden = false;
+
+function renderStats(s){
+  $('seatBig').innerHTML = s.confirmed + '<small> / ' + s.capacity + ' tempat diisi</small>';
+  let dots=''; for(let i=0;i<s.capacity;i++) dots += '<span class="dot'+(i<s.confirmed?' taken':'')+'"></span>';
+  $('dots').innerHTML = dots;
+  const b = $('seatBadge');
+  if(s.closed){ b.textContent='DITUTUP'; b.className='badge wait'; $('seatNote').textContent='Pendaftaran telah ditutup.'; }
+  else if(s.seatsLeft>0){ b.textContent=s.seatsLeft+' LAGI'; b.className='badge ok'; $('seatNote').textContent = s.seatsLeft<=3 ? 'Hampir penuh! Daftar sekarang.' : 'Tempat terhad kepada '+s.capacity+' orang sahaja.'; }
+  else { b.textContent='PENUH'; b.className='badge wait'; $('seatNote').textContent='Tempat sudah penuh. Anda masih boleh daftar untuk senarai menunggu'+(s.waiting?' ('+s.waiting+' orang sedang menunggu).':'.'); $('regBtn').textContent='Masuk senarai menunggu'; }
+  if(s.closed){ $('regBtn').disabled=true; $('regBtn').textContent='Pendaftaran ditutup'; }
+}
+
+async function loadStats(){
+  try{ const s = await api({action:'stats'}); if(s.ok) renderStats(s); else throw 0; }
+  catch(e){ $('seatNote').textContent='Tidak dapat memuatkan bilangan tempat. Cuba muat semula halaman.'; }
+}
+
+function showResult(r){
+  const el = $('result');
+  const first = r.name ? esc(r.name.split(' ')[0]) : '';
+  if(r.status==='CONFIRMED'){
+    el.innerHTML = '<span class="badge ok">'+(r.duplicate?'SUDAH BERDAFTAR':'PENDAFTARAN BERJAYA')+'</span>'+
+      '<h2>Jumpa nanti'+(first?', '+first:'')+'!</h2><p style="margin:0;color:var(--body)">Tempat anda</p>'+
+      '<div class="num">#'+r.seat+'</div><p style="margin:0;color:var(--body)">daripada '+CAPACITY+' tempat</p>'+bringList();
+  } else if(r.status==='WAITING'){
+    el.innerHTML = '<span class="badge wait">SENARAI MENUNGGU</span>'+
+      '<h2>Bengkel sudah penuh</h2><p style="margin:0;color:var(--body)">Anda di senarai menunggu</p>'+
+      '<div class="num">#'+r.waitNo+'</div><p style="margin:0;color:var(--body)">Kami akan maklumkan jika ada tempat kosong.</p>';
+  } else {
+    el.innerHTML = '<span class="badge wait">TIADA REKOD</span><h2>Emel tidak dijumpai</h2><p style="margin:0;color:var(--body)">Pastikan emel betul, atau daftar di tab Daftar.</p>';
+  }
+  el.hidden = false; el.scrollIntoView({behavior:'smooth', block:'start'});
+}
+function bringList(){
+  return '<div class="bring"><b>Sila bawa:</b><ul><li>Laptop &amp; charger</li><li>Akaun Google (Gmail)</li><li>Akaun Claude (daftar di claude.ai sebelum hari bengkel)</li></ul></div>';
+}
+
+function tab(which){
+  const reg = which==='reg';
+  $('tabReg').setAttribute('aria-selected', reg); $('tabCheck').setAttribute('aria-selected', !reg);
+  $('regForm').hidden = !reg; $('checkForm').hidden = reg; $('result').hidden = true;
+}
+$('tabReg').onclick = () => tab('reg');
+$('tabCheck').onclick = () => tab('check');
+
+$('regForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, err = $('regErr'); err.hidden = true;
+  const v = id => $(id).value.trim();
+  const p = {action:'register', name:v('name'), email:v('email'), dept:v('dept'), phone:v('phone'), level:v('level'), idea:v('idea')};
+  let msg = '';
+  if(!p.name || !p.email || !p.dept || !p.phone || !p.level) msg = 'Sila lengkapkan semua medan wajib.';
+  else if(!/^[^\s@]+@mara\.gov\.my$/i.test(p.email)) msg = 'Sila guna emel MARA (@mara.gov.my).';
+  else if(!/^[0-9+\-\s]{9,15}$/.test(p.phone)) msg = 'No. telefon tidak sah.';
+  if(msg){ err.textContent = msg; err.hidden = false; return; }
+  const btn = $('regBtn'), old = btn.textContent; btn.disabled = true; btn.textContent = 'Sedang menghantar…';
+  try{
+    const r = await api(p);
+    if(!r.ok) throw new Error(r.error);
+    renderStats(r); f.reset(); f.hidden = true; showResult(r);
+  }catch(ex){ err.textContent = ex.message || 'Gagal menghantar. Sila cuba lagi.'; err.hidden = false; }
+  finally{ btn.disabled = false; btn.textContent = old; }
+});
+
+$('checkForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const email = $('cEmail').value.trim(), err = $('checkErr'); err.hidden = true;
+  if(!email){ err.textContent='Sila masukkan emel.'; err.hidden=false; return; }
+  const btn = $('checkBtn'); btn.disabled = true; btn.textContent = 'Sedang menyemak…';
+  try{
+    const r = await api({action:'status', email});
+    if(!r.ok) throw new Error(r.error);
+    renderStats(r); showResult(r.found ? r : {status:'NONE'});
+  }catch(ex){ err.textContent = ex.message || 'Gagal menyemak. Sila cuba lagi.'; err.hidden = false; }
+  finally{ btn.disabled = false; btn.textContent = 'Semak'; }
+});
+
+// ====== PASANG DI SKRIN UTAMA ======
+let deferred = null;
+const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; if(!standalone) $('installBtn').style.display='block'; });
+$('installBtn').onclick = async () => { if(!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; $('installBtn').style.display='none'; };
+if(/iphone|ipad|ipod/i.test(navigator.userAgent) && !standalone) $('iosTip').style.display='block';
+if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+loadStats();
+</script>
+</body>
+</html>
