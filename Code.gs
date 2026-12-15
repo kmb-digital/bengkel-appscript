@@ -16,7 +16,7 @@ const WORKSHOP = {
   title: 'From Sheet to Web App: Google Apps Script + AI',
   date: 'Rabu, 30 Disember 2026',
   time: '9.00 pagi – 1.00 petang',
-  venue: '[VENUE]'
+  venue: 'COMP LAB 2'
 };
 
 const HEADERS = ['Timestamp', 'Nama Penuh', 'Emel', 'Jabatan / Unit', 'No. Telefon',
