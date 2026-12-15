@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="ms">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Daftar Bengkel · From Sheet to Web App</title>
-<meta name="description" content="Bengkel Google Apps Script + AI untuk pensyarah KMB. Rabu, 30 Disember 2026, 9.00 pagi – 1.00 petang. Had 15 orang.">
+<title>Workshop Registration · From Sheet to Web App</title>
+<meta name="description" content="Google Apps Script + AI workshop for KMB lecturers. Wednesday, 30 December 2026, 9.00 am – 1.00 pm, COMP LAB 2. Limited seats.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Daftar Bengkel: From Sheet to Web App">
-<meta property="og:description" content="Google Apps Script + AI · Rabu, 30 Dis 2026 · 9.00 pg – 1.00 ptg · Had 15 orang sahaja">
+<meta property="og:title" content="Register: From Sheet to Web App Workshop">
+<meta property="og:description" content="Google Apps Script + AI · Wed, 30 Dec 2026 · 9.00 am – 1.00 pm · COMP LAB 2 · Limited seats">
 <meta property="og:image" content="https://kmb-digital.github.io/bengkel-appscript/og-image.png">
 <meta property="og:url" content="https://kmb-digital.github.io/bengkel-appscript/">
 <meta name="twitter:card" content="summary_large_image">
@@ -16,7 +16,7 @@
 <link rel="icon" type="image/png" href="icons/favicon.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Daftar Bkl">
+<meta name="apple-mobile-web-app-title" content="Register">
 <style>
 :root{--navy:#14213D;--navy2:#22335C;--cream:#FBF6EC;--cream2:#F3EAD8;--paper:#FFFDF8;--amber:#E9A23B;--terra:#A8432E;--ink:#14213D;--body:#4A5568;--muted:#6B6457;--line:#E6DCC6;--green:#1E6B4A;--greenT:#DCEFE4;--red:#A63A2B}
 *{box-sizing:border-box}
@@ -80,7 +80,7 @@ footer b{display:block;color:var(--ink);font-size:14px}
 </style>
 </head>
 <body>
-<div id="previewBar" class="preview" hidden>Mod pratonton: data contoh sahaja. Isi API_URL untuk guna sebenar.</div>
+<div id="previewBar" class="preview" hidden>Preview mode: sample data only.</div>
 <header>
 <div class="top">
 <img src="https://kmb-digital.github.io/assets/logo-kmb-512.png" alt="Logo Kolej MARA Banting" onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/kmb-digital/assets/main/logo-kmb-512.png'">
@@ -89,13 +89,13 @@ footer b{display:block;color:var(--ink);font-size:14px}
 </header>
 <section class="hero">
 <div class="in">
-<p class="eyebrow">Bengkel · Sharing + Hands-on</p>
+<p class="eyebrow">Workshop · Sharing + Hands-on</p>
 <h1>From Sheet to <span>Web App</span></h1>
-<p class="sub">Bina app sendiri dengan Google Apps Script + AI. Tak perlu tahu coding.</p>
+<p class="sub">Build your own teaching tools with Google Apps Script and AI. No coding background needed.</p>
 <div class="facts">
-<div class="fact"><small>TARIKH</small><b>Rabu, 30 Dis 2026</b></div>
-<div class="fact"><small>MASA</small><b>9.00 pg – 1.00 ptg</b></div>
-<div class="fact venue"><small>TEMPAT</small><b id="venue">COMP LAB 2</b></div>
+<div class="fact"><small>DATE</small><b>Wed, 30 Dec 2026</b></div>
+<div class="fact"><small>TIME</small><b>9.00 am – 1.00 pm</b></div>
+<div class="fact venue"><small>VENUE</small><b id="venue">COMP LAB 2</b></div>
 </div>
 </div>
 </section>
@@ -104,56 +104,55 @@ footer b{display:block;color:var(--ink);font-size:14px}
 <div class="card notice" id="fullNote" role="status" hidden></div>
 
 <div class="tabs" role="tablist">
-<button role="tab" id="tabReg" aria-selected="true">Daftar</button>
-<button role="tab" id="tabCheck" aria-selected="false">Semak status</button>
+<button role="tab" id="tabReg" aria-selected="true">Register</button>
+<button role="tab" id="tabCheck" aria-selected="false">Check status</button>
 </div>
 
 <!-- DAFTAR -->
 <form class="card" id="regForm" novalidate>
-<label for="name">Nama penuh</label>
+<label for="name">Full name</label>
 <input id="name" name="name" autocomplete="name" required maxlength="120">
-<label for="email">Emel MARA</label>
-<input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="nama@mara.gov.my" required maxlength="120">
-<label for="dept">Jabatan / Unit</label>
+<label for="email">MARA email</label>
+<input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="name@mara.gov.my" required maxlength="120">
+<label for="dept">Department / Unit</label>
 <select id="dept" name="dept" required>
-<option value="">Pilih…</option>
+<option value="">Choose…</option>
 <option>LANGUAGE DEPARTMENT</option>
 <option>MATHEMATICS</option>
 <option>SCIENCE</option>
 <option>SOCIAL SCIENCES</option>
-<option>MANAGEMENT DEPARTMENT</option>
-<option>PENGURUSAN</option>
-<option>LAIN-LAIN</option>
+<option>ADMIN</option>
+<option>OTHERS</option>
 </select>
-<label for="phone">No. telefon (WhatsApp)</label>
+<label for="phone">Phone number (WhatsApp)</label>
 <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="012-3456789" required maxlength="15">
-<div class="hint">Untuk group WhatsApp peserta sahaja.</div>
-<label for="level">Pengalaman Apps Script</label>
+<div class="hint">Only for the participants’ WhatsApp group.</div>
+<label for="level">Apps Script experience</label>
 <select id="level" name="level" required>
-<option value="">Pilih…</option>
-<option>Belum pernah guna</option>
-<option>Pernah cuba sedikit</option>
-<option>Biasa guna</option>
+<option value="">Choose…</option>
+<option>Never used it</option>
+<option>Tried it a little</option>
+<option>Use it regularly</option>
 </select>
-<label for="idea">Tugasan yang anda nak automasikan <span class="opt">(pilihan)</span></label>
-<textarea id="idea" name="idea" maxlength="500" placeholder="Cth: rekod kehadiran kelas, borang pinjaman peralatan…"></textarea>
+<label for="idea">A task you would like to automate <span class="opt">(optional)</span></label>
+<textarea id="idea" name="idea" maxlength="500" placeholder="E.g. class attendance, equipment loan form…"></textarea>
 <div class="err" id="regErr" hidden></div>
-<button class="btn" id="regBtn" type="submit">Daftar sekarang</button>
+<button class="btn" id="regBtn" type="submit">Register now</button>
 </form>
 
 <!-- SEMAK -->
 <form class="card" id="checkForm" hidden novalidate>
-<label for="cEmail">Emel MARA yang didaftarkan</label>
-<input id="cEmail" type="email" inputmode="email" placeholder="nama@mara.gov.my" required>
+<label for="cEmail">Registered MARA email</label>
+<input id="cEmail" type="email" inputmode="email" placeholder="name@mara.gov.my" required>
 <div class="err" id="checkErr" hidden></div>
-<button class="btn sec" id="checkBtn" type="submit">Semak</button>
+<button class="btn sec" id="checkBtn" type="submit">Check</button>
 </form>
 
 <!-- KEPUTUSAN -->
 <div class="card result" id="result" hidden></div>
 
-<button class="install" id="installBtn" type="button">Pasang di skrin utama</button>
-<p class="ios-tip" id="iosTip">iPhone: tekan Share, kemudian "Add to Home Screen".</p>
+<button class="install" id="installBtn" type="button">Add to home screen</button>
+<p class="ios-tip" id="iosTip">iPhone: tap Share, then “Add to Home Screen”.</p>
 </main>
 
 <footer>
@@ -196,8 +195,8 @@ if(PREVIEW) $('previewBar').hidden = false;
 
 function renderStats(s){
   const n = $('fullNote'), btn = $('regBtn');
-  if(s.closed){ n.textContent = 'Pendaftaran telah ditutup. Terima kasih atas sambutan anda.'; n.hidden = false; btn.disabled = true; btn.textContent = 'Pendaftaran ditutup'; }
-  else if(s.seatsLeft <= 0){ n.textContent = 'Tempat bengkel telah penuh. Anda masih boleh mendaftar untuk senarai menunggu.'; n.hidden = false; btn.textContent = 'Masuk senarai menunggu'; }
+  if(s.closed){ n.textContent = 'Registration is now closed. Thank you for your interest.'; n.hidden = false; btn.disabled = true; btn.textContent = 'Registration closed'; }
+  else if(s.seatsLeft <= 0){ n.textContent = 'The workshop is now full. You can still register for the waiting list.'; n.hidden = false; btn.textContent = 'Join the waiting list'; }
   else { n.hidden = true; }
 }
 
@@ -210,19 +209,19 @@ function showResult(r){
   const el = $('result');
   const first = r.name ? esc(r.name.split(' ')[0]) : '';
   if(r.status==='CONFIRMED'){
-    el.innerHTML = '<span class="badge ok">'+(r.duplicate?'SUDAH BERDAFTAR':'PENDAFTARAN BERJAYA')+'</span>'+
-      '<h2>Jumpa nanti'+(first?', '+first:'')+'!</h2><p style="margin:0;color:var(--body)">Tempat anda dalam bengkel ini telah disahkan. Emel pengesahan telah dihantar.</p>'+bringList();
+    el.innerHTML = '<span class="badge ok">'+(r.duplicate?'ALREADY REGISTERED':'REGISTRATION CONFIRMED')+'</span>'+
+      '<h2>See you there'+(first?', '+first:'')+'!</h2><p style="margin:0;color:var(--body)">Your seat is confirmed. A confirmation email has been sent to you.</p>'+bringList();
   } else if(r.status==='WAITING'){
-    el.innerHTML = '<span class="badge wait">SENARAI MENUNGGU</span>'+
-      '<h2>Bengkel sudah penuh</h2><p style="margin:0;color:var(--body)">Anda di senarai menunggu</p>'+
-      '<div class="num">#'+r.waitNo+'</div><p style="margin:0;color:var(--body)">Kami akan maklumkan jika ada tempat kosong.</p>';
+    el.innerHTML = '<span class="badge wait">WAITING LIST</span>'+
+      '<h2>The workshop is full</h2><p style="margin:0;color:var(--body)">You are on the waiting list</p>'+
+      '<div class="num">#'+r.waitNo+'</div><p style="margin:0;color:var(--body)">We will let you know if a seat becomes available.</p>';
   } else {
-    el.innerHTML = '<span class="badge wait">TIADA REKOD</span><h2>Emel tidak dijumpai</h2><p style="margin:0;color:var(--body)">Pastikan emel betul, atau daftar di tab Daftar.</p>';
+    el.innerHTML = '<span class="badge wait">NOT FOUND</span><h2>Email not found</h2><p style="margin:0;color:var(--body)">Check the email address, or register in the Register tab.</p>';
   }
   el.hidden = false; el.scrollIntoView({behavior:'smooth', block:'start'});
 }
 function bringList(){
-  return '<div class="bring"><b>Sila bawa:</b><ul><li>Laptop &amp; charger</li><li>Akaun Google (Gmail)</li><li>Akaun Claude (daftar di claude.ai sebelum hari bengkel)</li></ul></div>';
+  return '<div class="bring"><b>Please bring:</b><ul><li>Laptop &amp; charger</li><li>Google (Gmail) account</li><li>AI tool account (Claude / ChatGPT / Gemini), free plan is fine. Sign up before the workshop.</li></ul></div>';
 }
 
 function tab(which){
@@ -239,30 +238,30 @@ $('regForm').addEventListener('submit', async e => {
   const v = id => $(id).value.trim();
   const p = {action:'register', name:v('name'), email:v('email'), dept:v('dept'), phone:v('phone'), level:v('level'), idea:v('idea')};
   let msg = '';
-  if(!p.name || !p.email || !p.dept || !p.phone || !p.level) msg = 'Sila lengkapkan semua medan wajib.';
-  else if(!/^[^\s@]+@mara\.gov\.my$/i.test(p.email)) msg = 'Sila guna emel MARA (@mara.gov.my).';
-  else if(!/^[0-9+\-\s]{9,15}$/.test(p.phone)) msg = 'No. telefon tidak sah.';
+  if(!p.name || !p.email || !p.dept || !p.phone || !p.level) msg = 'Please fill in all required fields.';
+  else if(!/^[^\s@]+@mara\.gov\.my$/i.test(p.email)) msg = 'Please use your MARA email (@mara.gov.my).';
+  else if(!/^[0-9+\-\s]{9,15}$/.test(p.phone)) msg = 'Please enter a valid phone number.';
   if(msg){ err.textContent = msg; err.hidden = false; return; }
-  const btn = $('regBtn'), old = btn.textContent; btn.disabled = true; btn.textContent = 'Sedang menghantar…';
+  const btn = $('regBtn'), old = btn.textContent; btn.disabled = true; btn.textContent = 'Submitting…';
   try{
     const r = await api(p);
     if(!r.ok) throw new Error(r.error);
     renderStats(r); f.reset(); f.hidden = true; showResult(r);
-  }catch(ex){ err.textContent = ex.message || 'Gagal menghantar. Sila cuba lagi.'; err.hidden = false; }
+  }catch(ex){ err.textContent = ex.message || 'Could not submit. Please try again.'; err.hidden = false; }
   finally{ btn.disabled = false; btn.textContent = old; }
 });
 
 $('checkForm').addEventListener('submit', async e => {
   e.preventDefault();
   const email = $('cEmail').value.trim(), err = $('checkErr'); err.hidden = true;
-  if(!email){ err.textContent='Sila masukkan emel.'; err.hidden=false; return; }
-  const btn = $('checkBtn'); btn.disabled = true; btn.textContent = 'Sedang menyemak…';
+  if(!email){ err.textContent='Please enter your email.'; err.hidden=false; return; }
+  const btn = $('checkBtn'); btn.disabled = true; btn.textContent = 'Checking…';
   try{
     const r = await api({action:'status', email});
     if(!r.ok) throw new Error(r.error);
     renderStats(r); showResult(r.found ? r : {status:'NONE'});
-  }catch(ex){ err.textContent = ex.message || 'Gagal menyemak. Sila cuba lagi.'; err.hidden = false; }
-  finally{ btn.disabled = false; btn.textContent = 'Semak'; }
+  }catch(ex){ err.textContent = ex.message || 'Could not check. Please try again.'; err.hidden = false; }
+  finally{ btn.disabled = false; btn.textContent = 'Check'; }
 });
 
 // ====== PASANG DI SKRIN UTAMA ======

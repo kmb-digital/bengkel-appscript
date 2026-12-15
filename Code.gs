@@ -14,8 +14,8 @@ const REG_DEADLINE = '2026-12-28T23:59:00+08:00'; // tarikh tutup; '' = tiada ha
 const SEND_EMAIL = true;                     // hantar emel pengesahan kepada peserta
 const WORKSHOP = {
   title: 'From Sheet to Web App: Google Apps Script + AI',
-  date: 'Rabu, 30 Disember 2026',
-  time: '9.00 pagi – 1.00 petang',
+  date: 'Wednesday, 30 December 2026',
+  time: '9.00 am – 1.00 pm',
   venue: 'COMP LAB 2'
 };
 
@@ -50,10 +50,10 @@ function doPost(e) {
       case 'stats':    return json_({ ok: true, ...stats_() });
       case 'register': return json_(register_(req));
       case 'status':   return json_(checkStatus_(req.email));
-      default:         return json_({ ok: false, error: 'Tindakan tidak dikenali.' });
+      default:         return json_({ ok: false, error: 'Unknown action.' });
     }
   } catch (err) {
-    return json_({ ok: false, error: 'Ralat pelayan. Sila cuba lagi.' });
+    return json_({ ok: false, error: 'Server error. Please try again.' });
   }
 }
 
@@ -74,13 +74,13 @@ function register_(req) {
     idea: clean_(req.idea, 500)
   };
   if (!d.name || !d.email || !d.dept || !d.phone || !d.level)
-    return { ok: false, error: 'Sila lengkapkan semua medan wajib.' };
+    return { ok: false, error: 'Please fill in all required fields.' };
   if (!/^[^\s@]+@mara\.gov\.my$/.test(d.email))
-    return { ok: false, error: 'Sila guna emel MARA (@mara.gov.my).' };
+    return { ok: false, error: 'Please use your MARA email (@mara.gov.my).' };
   if (!/^[0-9+\-\s]{9,15}$/.test(d.phone))
-    return { ok: false, error: 'No. telefon tidak sah.' };
+    return { ok: false, error: 'Please enter a valid phone number.' };
   if (REG_DEADLINE && new Date() > new Date(REG_DEADLINE))
-    return { ok: false, error: 'Pendaftaran telah ditutup.' };
+    return { ok: false, error: 'Registration is now closed.' };
 
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
@@ -105,7 +105,7 @@ function register_(req) {
 
 function checkStatus_(email) {
   email = clean_(email, 120).toLowerCase();
-  if (!email) return { ok: false, error: 'Sila masukkan emel.' };
+  if (!email) return { ok: false, error: 'Please enter your email.' };
   const rows = rows_(sheet_());
   const r = rows.find(x => x.email === email && !x.cancelled);
   if (!r) return { ok: true, found: false, ...stats_(rows) };
@@ -148,16 +148,17 @@ function refreshStatuses_() {
 function sendConfirmation_(d, pos) {
   try {
     const ok = pos.status === 'CONFIRMED';
-    const subject = (ok ? 'Pendaftaran berjaya: ' : 'Senarai menunggu: ') + WORKSHOP.title;
-    const body = 'Salam ' + d.name + ',\n\n' +
-      (ok ? 'Tempat anda untuk bengkel ini telah disahkan.'
-          : 'Bengkel ini telah penuh. Anda berada di senarai menunggu #' + pos.waitNo +
-            '. Kami akan maklumkan jika ada tempat kosong.') +
-      '\n\nTarikh: ' + WORKSHOP.date + '\nMasa: ' + WORKSHOP.time + '\nTempat: ' + WORKSHOP.venue +
-      '\n\nSila bawa: laptop & charger, akaun Google (Gmail) dan akaun Claude (daftar di claude.ai sebelum hari bengkel).' +
+    const subject = (ok ? 'Registration confirmed: ' : 'Waiting list: ') + WORKSHOP.title;
+    const body = 'Dear ' + d.name + ',\n\n' +
+      (ok ? 'Your seat for this workshop is confirmed.'
+          : 'The workshop is now full, so you are on the waiting list (#' + pos.waitNo +
+            '). We will let you know if a seat becomes available.') +
+      '\n\nDate: ' + WORKSHOP.date + '\nTime: ' + WORKSHOP.time + '\nVenue: ' + WORKSHOP.venue +
+      '\n\nPlease bring: a laptop and charger, a Google (Gmail) account, and an AI tool account ' +
+      '(Claude / ChatGPT / Gemini; the free plan is fine). Please sign up before the workshop.' +
       '\n\nDigitalization in Teaching & Learning Unit\nKolej MARA Banting';
     MailApp.sendEmail(d.email, subject, body);
-  } catch (err) { /* emel gagal tidak menghalang pendaftaran */ }
+  } catch (err) { /* a failed email does not block the registration */ }
 }
 
 // ===== UTILITI =====
