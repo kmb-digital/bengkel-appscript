@@ -75,6 +75,10 @@ input:focus,select:focus,textarea:focus{outline:3px solid rgba(233,162,59,.45);b
 footer{text-align:center;padding:28px 18px 36px;color:var(--muted);font-size:13px}
 footer img{width:44px;height:44px;object-fit:contain;display:block;margin:0 auto 8px}
 footer b{display:block;color:var(--ink);font-size:14px}
+.closed{text-align:center}
+.closed h2{font-family:Georgia,serif;font-size:26px;margin:4px 0 12px}
+.closed p{color:var(--body);margin:0 0 12px}
+.closed .small-note{font-size:14px;color:var(--muted);margin:16px 0 0}
 [hidden]{display:none!important}
 @media (max-width:420px){h1{font-size:30px}.facts{grid-template-columns:1fr 1fr}.fact.venue{grid-column:1/-1}}
 </style>
@@ -102,6 +106,13 @@ footer b{display:block;color:var(--ink);font-size:14px}
 
 <main class="wrap">
 <div class="card notice" id="fullNote" role="status" hidden></div>
+<div class="card closed" id="closedCard" hidden>
+<p class="eyebrow" style="color:var(--terra)">Registration closed</p>
+<h2>Thank you for your interest</h2>
+<p>All seats for the <b>From Sheet to Web App</b> workshop have now been filled, so we are unable to accept new registrations. We are sorry we could not offer you a place this time.</p>
+<p>We hope to run another session soon, and we would love to see you there.</p>
+<p class="small-note">Already registered? Tap <b>Check status</b> to see your registration.</p>
+</div>
 
 <div class="tabs" role="tablist">
 <button role="tab" id="tabReg" aria-selected="true">Register</button>
@@ -165,6 +176,7 @@ Developed by
 // ====== TETAPAN ======
 const API_URL = 'https://script.google.com/macros/s/AKfycby6ZaSyY6SuxACrpsjIUChyGopNkC04gA72jJkV-VBysUA-YQPML-DP6oZexPQM3yFS_Q/exec'; // tampal URL Web app Apps Script di sini (…/exec)
 const CAPACITY = 15;
+const REG_OPEN = false; // false = registration closed (shows the closed message)
 
 // ====== MOD PRATONTON ======
 const PREVIEW = !API_URL;
@@ -194,6 +206,7 @@ const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'
 if(PREVIEW) $('previewBar').hidden = false;
 
 function renderStats(s){
+  if(!REG_OPEN){ $('fullNote').hidden = true; return; }
   const n = $('fullNote'), btn = $('regBtn');
   if(s.closed){ n.textContent = 'Registration is now closed. Thank you for your interest.'; n.hidden = false; btn.disabled = true; btn.textContent = 'Registration closed'; }
   else if(s.seatsLeft <= 0){ n.textContent = 'The workshop is now full. You can still register for the waiting list.'; n.hidden = false; btn.textContent = 'Join the waiting list'; }
@@ -227,7 +240,7 @@ function bringList(){
 function tab(which){
   const reg = which==='reg';
   $('tabReg').setAttribute('aria-selected', reg); $('tabCheck').setAttribute('aria-selected', !reg);
-  $('regForm').hidden = !reg; $('checkForm').hidden = reg; $('result').hidden = true;
+  $('regForm').hidden = !reg || !REG_OPEN; $('closedCard').hidden = !reg || REG_OPEN; $('checkForm').hidden = reg; $('result').hidden = true;
 }
 $('tabReg').onclick = () => tab('reg');
 $('tabCheck').onclick = () => tab('check');
@@ -272,6 +285,7 @@ $('installBtn').onclick = async () => { if(!deferred) return; deferred.prompt();
 if(/iphone|ipad|ipod/i.test(navigator.userAgent) && !standalone) $('iosTip').style.display='block';
 if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 
+if(!REG_OPEN){ $('regForm').hidden = true; $('closedCard').hidden = false; }
 loadStats();
 </script>
 </body>
