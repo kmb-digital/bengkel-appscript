@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/* keep the chosen view from the first paint */try{if(localStorage.getItem('kmbview:bengkel-appscript')==='desktop'&&matchMedia('(pointer: coarse)').matches)document.querySelector('meta[name=viewport]').setAttribute('content','width=1180, initial-scale='+Math.min(1,screen.width/1180).toFixed(3))}catch(e){}</script>
 <title>Workshop Registration · From Sheet to Web App</title>
 <meta name="description" content="Google Apps Script + AI workshop for KMB lecturers. Wednesday, 30 December 2026, 9.00 am – 1.00 pm, COMP LAB 2. Limited seats.">
 <meta property="og:type" content="website">
@@ -287,6 +288,36 @@ if('serviceWorker' in navigator && location.protocol==='https:') navigator.servi
 
 if(!REG_OPEN){ $('regForm').hidden = true; $('closedCard').hidden = false; }
 loadStats();
+</script>
+<script id="kmb-viewmode">
+/* Desktop view / Phone view button. An installed app has no browser menu, so the switch lives in the app.
+   Touch screens only. The button sits in the footer, or on the left edge when the page has no footer. */
+(function(){
+  var KEY='kmbview:bengkel-appscript',T={"desk": "Desktop view", "phone": "Phone view", "tip": ["Your browser is set to Desktop site", "Open this page in Chrome, not from the app icon.", "Tap ⋮ at the top right and untick <b>Desktop site<\/b>.", "Close the app fully and open it again."]},W=1180,m=document.querySelector('meta[name=viewport]'),PHONE='width=device-width, initial-scale=1, viewport-fit=cover';
+  if(!m||window.top!==window||!matchMedia('(pointer: coarse)').matches)return;
+  var mem='phone',get=function(){try{return localStorage.getItem(KEY)||mem}catch(e){return mem}};
+  var wide=function(){return get()==='desktop'||innerWidth>screen.width*1.25};
+  function apply(v){m.setAttribute('content',v==='desktop'?'width='+W+', initial-scale='+Math.min(1,screen.width/W).toFixed(3):PHONE)}
+  var ICON='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;display:inline-block;width:18px;height:18px"><rect x="2" y="4" width="14" height="11" rx="1.5"/><path d="M6 19h6"/><rect x="17" y="9" width="5" height="11" rx="1.2"/></svg>';
+  var all=[];
+  function add(host,edge){
+    var b=document.createElement('button');b.type='button';b.className='kmb-vm';
+    b.style.cssText=edge?'position:fixed;left:0;bottom:36%;z-index:2147483000;width:36px;height:48px;padding:0;border:1px solid rgba(255,255,255,.5);border-left:0;border-radius:0 12px 12px 0;background:#1b3b6f;color:#fff;display:grid;place-items:center;opacity:.88;cursor:pointer'
+      :'display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;min-height:44px;margin:12px auto 0;padding:8px 16px;border:1px solid #9fb0cc;border-radius:12px;background:#fff;color:#1b3b6f;font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:0;text-transform:none;cursor:pointer';
+    b.innerHTML=ICON+(edge?'':'<span></span>');b.onclick=flip;
+    if(edge)host.appendChild(b);else{var d=document.createElement('div');d.style.cssText='flex-basis:100%;width:100%;text-align:center';d.appendChild(b);host.appendChild(d)}
+    all.push(b)}
+  function label(){var t=wide()?T.phone:T.desk;all.forEach(function(b){b.setAttribute('aria-label',t);b.title=t;var s=b.querySelector('span');if(s)s.textContent=t})}
+  function flip(e){e.stopPropagation();var v=wide()?'phone':'desktop';mem=v;try{localStorage.setItem(KEY,v)}catch(x){}apply(v);
+    setTimeout(function(){label();scrollTo(0,0);if(v==='phone'&&innerWidth>screen.width*1.25)tip()},450)}
+  function tip(){
+    var d=document.createElement('div');d.setAttribute('role','dialog');d.setAttribute('aria-label',T.tip[0]);d.style.cssText='position:fixed;inset:0;z-index:2147483001;background:rgba(8,16,40,.6);display:grid;place-items:center;padding:20px';
+    d.innerHTML='<div style="background:#fff;color:#1b2233;border-radius:18px;padding:24px;max-width:460px;text-align:left;font:16px/1.5 system-ui,sans-serif"><b style="font-size:20px">'+T.tip[0]+'</b><ol style="padding-left:20px;margin:12px 0;list-style:decimal"><li>'+T.tip[1]+'</li><li>'+T.tip[2]+'</li><li>'+T.tip[3]+'</li></ol><button type="button" style="font:inherit;font-weight:700;background:#1b3b6f;color:#fff;border:0;border-radius:12px;padding:12px 20px;min-height:44px">OK</button></div>';
+    d.querySelector('button').onclick=function(){d.remove()};document.body.appendChild(d);d.querySelector('button').focus()}
+  function start(){var f=document.querySelectorAll('footer');f.forEach(function(x){add(x)});var x="";if(x)document.querySelectorAll(x).forEach(function(h){add(h)});if(!all.length)add(document.body,true);label()}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+  addEventListener('resize',label);
+})();
 </script>
 </body>
 </html>
